@@ -57,7 +57,7 @@ addEventListener('error',function(e){var t=e.target;show(t&&t.src?'Dosya yüklen
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* >>> BURAYI DOLDUR: yeni Supabase projesi > Project Settings > API <<< */
-const SUPABASE_URL='https://XXXX.supabase.co', SUPABASE_KEY='ANON_KEY';
+const SUPABASE_URL='https://ydknijgzhlmmownnggop.supabase.co', SUPABASE_KEY='sb_publishable_XmGb2zWWpX3jGP3ypsSUlg_USHOXkhu';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=t=>{let e=$('#toast');if(e)e.remove();if(!t)return;e=document.createElement('div');e.id='toast';e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)};
