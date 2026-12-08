@@ -31,7 +31,7 @@ textarea{resize:vertical;min-height:70px}
 .empty{text-align:center;color:var(--mu);padding:60px 20px}.empty h2{color:var(--tx);margin-bottom:6px}
 .auth{max-width:400px;margin:40px auto;background:var(--p1);border:1px solid var(--ln);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px;animation:pop .4s ease both}
 .auth label,.fl label{font-size:12px;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;letter-spacing:.04em}
-.err{color:#fca5a5;font-size:13px;min-height:18px}
+.err{color:#fca5a5;font-size:13px;min-height:18px}.err:not(:empty){background:#ef444422;padding:10px 12px;border-radius:10px;line-height:1.5}.err code{background:#0006;padding:1px 5px;border-radius:5px;font-size:12px;word-break:break-all}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ffffff14;color:var(--mu)}.chip.ok{background:#22c55e22;color:#4ade80}
 .ed{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:960px){.ed{grid-template-columns:300px 1fr}}
@@ -183,12 +183,18 @@ document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]
   if(a==='save'){if(await saveEd())toast('Kaydedildi ✓');markDirty();return}
   if(a==='publish'){syncEd();if(!ED.g.published){const m=valid(cleanData(ED.data));if(m)return toast(m)}const np=!ED.g.published;if(await saveEd(np)){toast(np?'Yayınlandı! Home sayfasında görünüyor 🎉':'Yayından kaldırıldı');drawEd()}return}
   if(a==='delgame'){if(!confirm('Oyun kalıcı olarak silinsin mi?'))return;const {error}=await sb.from('games').delete().eq('id',ED.g.id);if(error)return toast(error.message);ED=null;location.hash='#create';return}});
-document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset.f!=='auth')return;const fd=new FormData(e.target),un=fd.get('u').trim().toLowerCase(),pw=fd.get('p'),reg=window._at==='reg',er=$('#aerr');er.textContent='';
-  if(!/^[a-z0-9_.]{3,20}$/.test(un)){er.textContent='Kullanıcı adı 3-20 karakter: harf, rakam, _ .';return}
-  const email=un+'@spimake.app';let r;
-  if(reg){r=await sb.auth.signUp({email,password:pw,options:{data:{username:un,name:(fd.get('name')||'').trim()||un}}});if(r.error){const m=r.error.message||'';er.textContent=/rate limit/i.test(m)?'E-posta gönderme sınırına takıldın. Supabase > Authentication > Sign In / Providers > Email bölümünde "Confirm email" KAPALI olmalı. Kapatıp kaydettikten sonra en fazla 1 saat bekle ya da Authentication > Rate Limits kısmından sınırı artır.':/after \d+ seconds|over_request/i.test(m)?'Çok hızlı denedin, biraz bekleyip tekrar dene.':/database|already|registered/i.test(m)?'Bu kullanıcı adı alınmış.':m;return}if(!r.data.session){er.textContent='Kayıt oldu ama oturum açılmadı: Supabase > Auth > Providers > Email > "Confirm email" seçeneğini kapat.';return}}
-  else{r=await sb.auth.signInWithPassword({email,password:pw});if(r.error){er.textContent='Kullanıcı adı veya şifre hatalı.';return}}
-  await boot();location.hash=location.hash==='#auth'?'#create':location.hash;route()});
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset.f!=='auth')return;const fd=new FormData(e.target),un=fd.get('u').trim().toLowerCase(),pw=fd.get('p'),reg=window._at==='reg',er=$('#aerr'),btn=e.target.querySelector('button:not([type=button])');er.textContent='';if(btn)btn.disabled=true;
+  const fail=m=>{er.innerHTML=m;if(btn)btn.disabled=false},CONF='Hesap açıldı ama e-posta onayı bekliyor. Supabase › Authentication › Sign In / Providers › Email › <b>“Confirm email”</b> seçeneğini KAPAT. Sonra SQL Editor’de <code>update auth.users set email_confirmed_at=now() where email_confirmed_at is null;</code> çalıştırıp tekrar giriş yap.';
+  try{
+    if(!/^[a-z0-9_.]{3,20}$/.test(un))return fail('Kullanıcı adı 3-20 karakter: harf, rakam, _ .');
+    const email=un+'@spimake.app';
+    if(reg){const r=await sb.auth.signUp({email,password:pw,options:{data:{username:un,name:(fd.get('name')||'').trim()||un}}});
+      if(r.error){const m=r.error.message||'';return fail(/rate limit/i.test(m)?'E-posta gönderme sınırına takıldın. Supabase › Authentication › Email bölümünde “Confirm email” KAPALI olmalı; kapatıp en fazla 1 saat bekle.':/after \d+ seconds|over_request/i.test(m)?'Çok hızlı denedin, biraz bekleyip tekrar dene.':/database|already|registered/i.test(m)?'Bu kullanıcı adı alınmış.':esc(m))}
+      if(!r.data.session){const r2=await sb.auth.signInWithPassword({email,password:pw});if(r2.error)return fail(/not confirmed/i.test(r2.error.message)?CONF:esc(r2.error.message))}}
+    else{const r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)return fail(/not confirmed/i.test(r.error.message)?CONF:'Kullanıcı adı veya şifre hatalı.')}
+    await boot();if(!me)return fail('Hesap açıldı ama profil oluşturulamadı. <b>spimake-duzeltme.sql</b> dosyasını SQL Editor’de çalıştırıp tekrar dene.');
+    toast('Hoş geldin @'+PR.username+' 👋');location.hash='#create';route()
+  }catch(err){fail(esc(err.message||err))}});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){clearTimeout(window._st);window._st=setTimeout(()=>{HOME.q=e.target.value.trim();homeView().then(()=>{const s=$('#sq');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}})},350);return}
   if(!ED||!e.target.closest('.ed'))return;if(['eg','ej','es'].includes(e.target.id)){e.target.nextElementSibling.textContent=e.target.value}ED.dirty=true;if(e.target.id==='ew'||e.target.id==='eh'){resizeLv();return}if(e.target.id==='eth'){syncEd();paintEd();document.querySelectorAll('#pal canvas').forEach(c=>{const x=c.getContext('2d');x.clearRect(0,0,32,32);const id=+c.dataset.t;if(id)tileArt(x,id,0,0,32,ED.data.theme,0)})}markDirty()});
 document.addEventListener('pointerdown',e=>{if(!ED||e.target.id!=='edc'||e.pointerType==='touch')return;e.preventDefault();ED.down=true;put(e,e.button===2);e.target.setPointerCapture(e.pointerId)});
@@ -198,6 +204,9 @@ document.addEventListener('click',e=>{if(ED&&e.target.id==='edc')put(e,false)});
 document.addEventListener('contextmenu',e=>{if(e.target.id==='edc')e.preventDefault()});
 addEventListener('beforeunload',e=>{if(ED&&ED.dirty){e.preventDefault();e.returnValue=''}});
 addEventListener('hashchange',()=>{if(ED&&ED.dirty&&!(location.hash||'').startsWith('#edit')&&!confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')){history.back();return}if(!(location.hash||'').startsWith('#edit'))ED=null;route()});
-async function boot(){const {data}=await sb.auth.getSession();me=data.session?data.session.user.id:null;PR=null;if(me){const r=await sb.from('profiles').select('*').eq('id',me).maybeSingle();PR=r.data;if(!PR){await sb.auth.signOut();me=null}}}
+async function boot(){const {data}=await sb.auth.getSession(),u=data.session?data.session.user:null;me=u?u.id:null;PR=null;
+  if(me){const r=await sb.from('profiles').select('*').eq('id',me).maybeSingle();PR=r.data;
+    if(!PR){const md=u.user_metadata||{},un=String(md.username||(u.email||'').split('@')[0]||'').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20),ins=await sb.from('profiles').insert({id:me,username:un,name:md.name||un}).select().maybeSingle();PR=ins.data}
+    if(!PR){await sb.auth.signOut();me=null}}}
 (async()=>{$('#app').innerHTML='<div class="ld"><i></i><i></i><i></i></div>';try{await Promise.race([boot(),new Promise((_,r)=>setTimeout(()=>r(new Error('Sunucuya bağlanılamadı (zaman aşımı). Supabase adresini ve anahtarını kontrol et.')),9000))]);route()}catch(e){$('#app').innerHTML='<div class="empty"><h2>Bağlanılamadı</h2>'+esc(e.message)+'<br><br><button class="btn" onclick="location.reload()">Yeniden dene</button></div>'}})();
 </script></body></html>
