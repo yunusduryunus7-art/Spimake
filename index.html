@@ -16,12 +16,31 @@ button.pr{background:linear-gradient(135deg,#22d3ee,#a855f7);border:0;color:#fff
 button.on{border-color:var(--pk);color:var(--pk)}
 input,select{background:#120f2b;color:var(--tx);border:2px solid var(--ln);border-radius:8px;padding:9px 12px;width:100%}
 .scr{max-width:980px;margin:0 auto;padding:16px}
-#auth{max-width:380px;padding-top:9vh;text-align:center}
-#auth h1{font-size:44px;margin:0 0 4px;letter-spacing:2px;background:linear-gradient(90deg,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
-#auth p{color:var(--mu);margin:0 0 20px}
-#auth input{margin-bottom:10px}
-#auth .row{display:flex;gap:8px}#auth .row button{flex:1}
-#err{color:#fb7185;min-height:22px;margin-top:10px}
+#auth{max-width:940px;padding-top:7vh;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+@media(max-width:780px){#auth{grid-template-columns:1fr;padding-top:3vh}.hero h1{font-size:48px}}
+.hero h1{font-size:68px;line-height:.95;margin:0 0 14px;letter-spacing:3px;background:linear-gradient(90deg,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);font-size:17px;max-width:380px;margin:0 0 22px}
+.scene{position:relative;height:150px;overflow:hidden;border:2px solid var(--ln);border-radius:14px;background:linear-gradient(#2a1d5e,#0d0b1e)}
+.scene .gr{position:absolute;left:0;right:0;bottom:0;height:24px;background:#16123a;border-top:3px solid #22d3ee}
+.scene .cube{position:absolute;left:60px;bottom:27px;width:34px;height:34px;border:2px solid #fff;background:linear-gradient(135deg,#22d3ee,#a855f7);animation:jmp 1.6s infinite}
+.scene .cube:after{content:"";position:absolute;inset:8px;background:#ffd84a;transform:rotate(45deg) scale(.8)}
+.scene .sp{position:absolute;bottom:27px;left:100%;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:34px solid #ff3b6b;animation:mv 1.6s linear infinite}
+@keyframes jmp{0%,60%{transform:translateY(0) rotate(0)}80%{transform:translateY(-62px) rotate(180deg)}98%,100%{transform:translateY(0) rotate(360deg)}}
+@keyframes mv{from{left:100%}to{left:-40px}}
+.card{background:var(--pn);border:2px solid var(--ln);border-radius:16px;padding:24px;box-shadow:0 0 40px #22d3ee22}
+.sw{display:flex;background:#120f2b;border-radius:10px;padding:4px;margin-bottom:18px}
+.sw button{flex:1;border:0;background:none;border-radius:7px}
+.sw button.on{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#fff;font-weight:700}
+.card label{display:block;font-size:14px;color:var(--mu);margin-bottom:12px}
+.card label span{display:block;margin-bottom:5px}
+.pw{position:relative}.pw input{padding-right:46px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;padding:4px 8px}
+.hint{color:var(--mu);font-size:12px;display:block;margin:-6px 0 12px}
+.big{width:100%;padding:12px;font-size:16px}
+button:disabled{opacity:.6;cursor:wait}
+#err{color:#fb7185;min-height:22px;margin-top:12px;font-size:14px;line-height:1.4}
+#dbst{margin-top:6px;font-size:12px;color:var(--mu)}#dbst.ok{color:#4ade80}#dbst.bad{color:#fbbf24}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none}}
 #top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:0 auto;padding:12px 16px;border-bottom:2px solid var(--ln)}
 #top b{font-size:20px;background:linear-gradient(90deg,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
 #top span{margin-left:14px}
@@ -45,11 +64,21 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
 <div id="top" class="hide"><b>YUNN DASH</b><div><span id="who"></span><span id="st"></span><button style="margin-left:14px" onclick="logout()">Çıkış</button></div></div>
 
 <div id="auth" class="scr">
-  <h1>YUNN DASH</h1><p>Zıpla, uç, yuvarlan. Kendi bölümünü yap.</p>
-  <input id="u" placeholder="Kullanıcı adı" maxlength="16" autocomplete="username">
-  <input id="pw" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password">
-  <div class="row"><button class="pr" onclick="auth(0)">Giriş yap</button><button onclick="auth(1)">Hesap oluştur</button></div>
-  <div id="err"></div>
+  <div class="hero">
+    <h1>YUNN<br>DASH</h1>
+    <p>Zıpla, uç, yuvarlan. Kendi bölümünü yap, yayınla, yıldızları topla.</p>
+    <div class="scene"><div class="cube"></div><div class="sp"></div><div class="gr"></div></div>
+  </div>
+  <div class="card">
+    <div class="sw"><button id="tl" class="on" onclick="mode(0)">Giriş yap</button><button id="tr" onclick="mode(1)">Hesap oluştur</button></div>
+    <label><span>Kullanıcı adı</span><input id="u" maxlength="16" autocomplete="username" placeholder="ornek_oyuncu"></label>
+    <small class="hint">3-16 karakter: harf, rakam veya _</small>
+    <label><span>Şifre</span><div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="En az 6 karakter"><button type="button" onclick="eye()" title="Göster/gizle">👁</button></div></label>
+    <label id="pl2" class="hide"><span>Şifre tekrar</span><input id="pw2" type="password" autocomplete="new-password"></label>
+    <button id="go" class="pr big" onclick="auth()">Giriş yap</button>
+    <div id="err"></div>
+    <div id="dbst">Sunucu kontrol ediliyor...</div>
+  </div>
 </div>
 
 <div id="menu" class="scr hide">
@@ -84,7 +113,7 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
 </div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ====== BURAYI DOLDUR (Supabase > Project Settings > API) ====== */
 const SUPABASE_URL='https://awenfsewnqbqahqrosxr.supabase.co';
@@ -104,28 +133,53 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function show(id){['auth','menu','stage'].forEach(s=>$(s).classList.toggle('hide',s!=id));$('top').classList.toggle('hide',id=='auth')}
 
 /* ---------- Hesap ---------- */
-async function auth(up){
-  const u=$('u').value.trim(),pw=$('pw').value,er=$('err');er.textContent='';
-  if(!/^[A-Za-z0-9_]{3,16}$/.test(u))return er.textContent='Kullanıcı adı 3-16 karakter: harf, rakam, _';
-  if(pw.length<6)return er.textContent='Şifre en az 6 karakter olmalı';
-  const email=u.toLowerCase()+'@yunndash.app';let r;
-  if(up){
-    r=await sb.auth.signUp({email,password:pw,options:{data:{username:u}}});
-    if(r.error)return er.textContent=/database|already/i.test(r.error.message)?'Bu kullanıcı adı alınmış':r.error.message;
-    if(!r.data.session)r=await sb.auth.signInWithPassword({email,password:pw});
-  }else r=await sb.auth.signInWithPassword({email,password:pw});
-  if(r.error)return er.textContent='Giriş olmadı: '+r.error.message;
-  boot();
+let am=0;
+function mode(m){am=m;$('tl').classList.toggle('on',!m);$('tr').classList.toggle('on',!!m);$('pl2').classList.toggle('hide',!m);$('go').textContent=m?'Hesap oluştur':'Giriş yap';$('err').textContent='';$('pw').autocomplete=m?'new-password':'current-password'}
+function eye(){const p=$('pw');p.type=p.type=='password'?'text':'password'}
+function tr(raw){
+  const m=(raw||'').toLowerCase();
+  if(m.includes('invalid login'))return 'Kullanıcı adı veya şifre yanlış.';
+  if(m.includes('already registered')||m.includes('already been'))return 'Bu kullanıcı adı alınmış.';
+  if(m.includes('database error'))return 'Veritabanı hatası: yunn-dash.sql eksik çalışmış olabilir ya da bu kullanıcı adı alınmış.';
+  if(m.includes('not confirmed'))return 'E-posta onayı açık. Supabase > Authentication > Sign In / Providers > Email bölümünde "Confirm email" seçeneğini kapat.';
+  if(m.includes('rate limit'))return 'Çok fazla deneme yapıldı. Birkaç dakika bekle.';
+  if(m.includes('signups not allowed')||m.includes('signup is disabled'))return 'Yeni kayıtlar kapalı. Supabase Authentication ayarlarında "Allow new users to sign up" açık olmalı.';
+  if(m.includes('failed to fetch'))return 'Supabase sunucusuna ulaşılamıyor. İnternetini ve SUPABASE_URL değerini kontrol et.';
+  if(m.includes('invalid')&&m.includes('email'))return 'Supabase bu kullanıcı adını e-posta olarak kabul etmedi: '+raw;
+  return 'Hata: '+(raw||'bilinmiyor');
+}
+async function auth(){
+  const u=$('u').value.trim(),pw=$('pw').value,er=$('err'),btn=$('go');er.textContent='';
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(u))return er.textContent='Kullanıcı adı 3-16 karakter olmalı: harf, rakam veya _';
+  if(pw.length<6)return er.textContent='Şifre en az 6 karakter olmalı.';
+  if(am&&pw!=$('pw2').value)return er.textContent='Şifreler aynı değil.';
+  btn.disabled=true;btn.textContent='Bekle...';
+  try{
+    const email=u.toLowerCase()+'@yunndash.app';let r;
+    if(am){
+      r=await sb.auth.signUp({email,password:pw,options:{data:{username:u}}});
+      if(r.error)throw r.error;
+      if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length)throw{message:'already registered'};
+      if(!r.data.session){r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
+    }else{r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
+    await boot();
+  }catch(x){er.textContent=tr(x.message)}
+  btn.disabled=false;btn.textContent=am?'Hesap oluştur':'Giriş yap';
+}
+async function dbCheck(){
+  const{error}=await sb.from('profiles').select('id').limit(1),e=$('dbst');
+  if(error){e.className='bad';e.textContent='⚠ Veritabanı hazır değil ('+error.message+'). yunn-dash.sql dosyasını SQL Editor\'de çalıştırdın mı?'}
+  else{e.className='ok';e.textContent='● Sunucuya bağlandı'}
 }
 async function logout(){await sb.auth.signOut();me=null;show('auth')}
 async function refresh(){
   const{data:{user}}=await sb.auth.getUser();if(!user)return false;
-  const{data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();me=p;
+  const{data:p}=await sb.from('profiles').select('*').eq('id',user.id).single();if(!p)return false;me=p;
   const{data:c}=await sb.from('completions').select('level_key').eq('user_id',user.id);
   done={};(c||[]).forEach(x=>done[x.level_key]=1);
   $('who').textContent=(me.is_admin?'👑 ':'')+me.username;$('st').textContent='⭐ '+me.stars;return true;
 }
-async function boot(){const{data:{session}}=await sb.auth.getSession();if(session&&await refresh())setTab('main');else show('auth')}
+async function boot(){const{data:{session}}=await sb.auth.getSession();if(session&&await refresh())setTab('main');else{show('auth');if(session)$('err').textContent='Giriş oldu ama profilin oluşmamış. yunn-dash.sql içindeki tetikleyici çalışmamış olabilir.'}}
 
 /* ---------- Menü ---------- */
 const badge=d=>d?`<span class="bd" style="background:${DIFF[d][2]}">${DIFF[d][0]} · ⭐${DIFF[d][1]}</span>`:'<span class="bd" style="background:#6b7280;color:#fff">Dereceli değil</span>';
@@ -335,7 +389,8 @@ function loop(t){
   if(scr=='game'){while(acc>=16.67){acc-=16.67;if(state=='play')step();else if(state=='dead'&&--tmr<=0){att++;reset()}}drawGame()}
   else{acc=0;if(scr=='edit')drawEdit()}
 }
-edBuild();requestAnimationFrame(loop);boot();
+edBuild();requestAnimationFrame(loop);boot();dbCheck();
+['u','pw','pw2'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key=='Enter')auth()}));
 </script>
 </body>
 </html>
