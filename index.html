@@ -1,3 +1,5 @@
+Yunn dash
+ · HTML
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -62,7 +64,7 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
 </head>
 <body>
 <div id="top" class="hide"><b>YUNN DASH</b><div><span id="who"></span><span id="st"></span><button style="margin-left:14px" onclick="logout()">Çıkış</button></div></div>
-
+ 
 <div id="auth" class="scr">
   <div class="hero">
     <h1>YUNN<br>DASH</h1>
@@ -80,7 +82,7 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
     <div id="dbst">Sunucu kontrol ediliyor...</div>
   </div>
 </div>
-
+ 
 <div id="menu" class="scr hide">
   <div class="tabs">
     <button class="tb" data-t="main" onclick="setTab('main')">Ana bölümler</button>
@@ -90,7 +92,7 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
   </div>
   <div id="list"></div>
 </div>
-
+ 
 <div id="stage" class="scr hide">
   <div id="edbar" class="hide">
     <button onclick="back()">⬅ Geri</button>
@@ -112,7 +114,7 @@ canvas{width:100%;display:block;background:#000;border:2px solid var(--ln);borde
   <div id="wrap"><canvas id="cv" width="960" height="420"></canvas><div id="ov" class="hide"></div></div>
 </div>
 <div id="toast"></div>
-
+ 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ====== BURAYI DOLDUR (Supabase > Project Settings > API) ====== */
@@ -128,10 +130,10 @@ const MAIN=[['Neon Başlangıç','easy',2],['Elektrik Yolu','normal',4],['Krista
 const PC={ship:'#f472b6',ball:'#fb923c',cube:'#22d3ee'};
 let me=null,done={},scr='auth',tab='main',lv=null,src='main',P,held=false,press=false,state='play',tmr=0,att=1,parts=[],sort='new',netLv={};
 const cv=$('cv'),cx=cv.getContext('2d');
-
+ 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function show(id){['auth','menu','stage'].forEach(s=>$(s).classList.toggle('hide',s!=id));$('top').classList.toggle('hide',id=='auth')}
-
+ 
 /* ---------- Hesap ---------- */
 let am=0;
 function mode(m){am=m;$('tl').classList.toggle('on',!m);$('tr').classList.toggle('on',!!m);$('pl2').classList.toggle('hide',!m);$('go').textContent=m?'Hesap oluştur':'Giriş yap';$('err').textContent='';$('pw').autocomplete=m?'new-password':'current-password'}
@@ -180,7 +182,7 @@ async function refresh(){
   $('who').textContent=(me.is_admin?'👑 ':'')+me.username;$('st').textContent='⭐ '+me.stars;return true;
 }
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(session&&await refresh())setTab('main');else{show('auth');if(session)$('err').textContent='Giriş oldu ama profilin oluşmamış. yunn-dash.sql içindeki tetikleyici çalışmamış olabilir.'}}
-
+ 
 /* ---------- Menü ---------- */
 const badge=d=>d?`<span class="bd" style="background:${DIFF[d][2]}">${DIFF[d][0]} · ⭐${DIFF[d][1]}</span>`:'<span class="bd" style="background:#6b7280;color:#fff">Dereceli değil</span>';
 async function setTab(t){
@@ -209,7 +211,7 @@ async function setTab(t){
 async function vote(id,v){const{error}=await sb.rpc('vote_level',{p_level:id,p_val:v});if(error)return toast(error.message);toast(v>0?'Beğendin 👍':'Beğenmedin 👎');if(scr=='menu')setTab('net')}
 async function setDiff(id,v){const{error}=await sb.rpc('set_difficulty',{p_level:id,p_diff:v||null});toast(error?error.message:'Zorluk güncellendi');setTab('net')}
 async function del(id){if(!confirm('Bölüm silinsin mi?'))return;const{error}=await sb.from('levels').delete().eq('id',id);toast(error?error.message:'Silindi');setTab('net')}
-
+ 
 /* ---------- Ana bölüm üretici ---------- */
 function rng(s){return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
 function genMain(i){
@@ -239,7 +241,7 @@ function build(d,key){
   let h=0;for(const ch of String(key))h=(h*31+ch.charCodeAt(0))%360;
   return{len:d.len,cols,ports,key,hue:h};
 }
-
+ 
 /* ---------- Oyun ---------- */
 function playMain(i){start(build(genMain(i),'main'+(i+1)),'main')}
 function playNet(id){const o=netLv[id];start(build(o.data,id),'net')}
@@ -289,7 +291,7 @@ async function win(){
   }
   $('ov').innerHTML=h;$('ov').classList.remove('hide');
 }
-
+ 
 /* ---------- Çizim ---------- */
 function drawBg(hue,cam){
   const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`hsl(${hue},65%,24%)`);g.addColorStop(1,`hsl(${(hue+40)%360},65%,9%)`);
@@ -332,7 +334,7 @@ function drawGame(){
   const pr=Math.min(1,P.x/(lv.len*T));cx.fillStyle='#0008';cx.fillRect(280,10,400,10);cx.fillStyle='#22d3ee';cx.fillRect(280,10,400*pr,10);
   cx.fillStyle='#fff';cx.font='bold 14px sans-serif';cx.fillText(Math.floor(pr*100)+'%',690,20);cx.fillText('Deneme '+att,12,22);
 }
-
+ 
 /* ---------- Editör ---------- */
 let ed={m:new Map(),len:100,cam:0,tool:'b',ok:0,l:null},painting=false;
 function edBuild(){ed.l=build({len:ed.len,objs:[...ed.m.values()].filter(o=>o[1]<ed.len)},'editor');ed.l.hue=225}
@@ -368,7 +370,7 @@ function drawEdit(){
   cx.fillStyle='#22d3ee66';cx.fillRect(8*T-cam,GY-CEIL,3,CEIL);
   cx.fillStyle='#fff';cx.font='12px sans-serif';cx.fillText('Başlangıç alanı | blok: '+ed.m.size+' | kaydır: ◀ ▶ / tekerlek | sağ tık: sil',8,H-8);
 }
-
+ 
 /* ---------- Girdi ve döngü ---------- */
 cv.addEventListener('pointerdown',e=>{if(scr=='game'){held=press=true}else if(scr=='edit'){painting=true;place(e,e.button==2)}});
 cv.addEventListener('pointermove',e=>{if(scr=='edit'&&painting)place(e,e.buttons==2)});
@@ -394,3 +396,4 @@ edBuild();requestAnimationFrame(loop);boot();dbCheck();
 </script>
 </body>
 </html>
+ 
